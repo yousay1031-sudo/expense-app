@@ -252,6 +252,14 @@ textarea.input{resize:none;min-height:72px}
 .legend span{display:flex;align-items:center;gap:5px}
 .legend i{width:10px;height:10px;border-radius:2px;display:inline-block}
 .hbar-row{display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:0.5px solid var(--border)}
+/* スマホ向けの横棒：名前と金額を上に、棒を下に（名前が切れない） */
+.hb2{padding:9px 0;border-bottom:.5px solid rgba(30,60,110,.07)}
+.hb2:last-child{border-bottom:none}
+.hb2-top{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:5px}
+.hb2-label{font-size:14px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb2-val{font-size:15px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hb2-pct{font-size:11px;color:var(--text3);font-weight:400;margin-left:4px}
+.hb2 .hbar-bg{height:8px}
 .hbar-row:last-child{border-bottom:none}
 .hbar-label{width:84px;font-size:13px;flex-shrink:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hbar-bg{flex:1;height:14px;background:var(--surface2);border-radius:4px;overflow:hidden}
@@ -467,6 +475,52 @@ body::after{width:65vmax;height:65vmax;right:-28vmax;bottom:-25vmax;background:r
 .scan-wrap .preview{margin:0}
 .scan-beam{position:absolute;left:0;right:0;height:28%;top:-28%;background:linear-gradient(180deg,rgba(76,155,255,0),rgba(76,155,255,.35) 70%,rgba(140,200,255,.9));border-bottom:2px solid rgba(255,255,255,.95);box-shadow:0 6px 18px rgba(76,155,255,.6);animation:lgScan 1.9s var(--ease) infinite}
 @keyframes lgScan{0%{top:-28%}100%{top:100%}}
+
+/* ===== 売上レポート（スマホ向け） ===== */
+.rp-ctrl{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+.rp-unit,.rp-month{background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-edge);box-shadow:var(--glass-shadow),var(--glass-hi);border-radius:18px}
+.rp-unit{display:flex;align-items:center;gap:10px;width:100%;padding:12px 14px;font-size:17px;font-weight:700;text-align:left;color:var(--text);transition:transform .35s var(--spring)}
+.rp-unit:active{transform:scale(.98)}
+.rp-unit-ico{width:34px;height:34px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;background:rgba(255,255,255,.75);flex-shrink:0}
+.rp-unit-name{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-unit-chev{color:var(--text3);font-size:13px}
+.rp-month{display:flex;align-items:center;justify-content:space-between;padding:5px}
+.rp-month button{width:46px;height:42px;border-radius:13px;font-size:24px;line-height:1;color:var(--blue);background:rgba(255,255,255,.7);border:1px solid rgba(255,255,255,.9)}
+.rp-month button:disabled{color:var(--text3);opacity:.4}
+.rp-month-label{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
+.rp-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:14px}
+.rp-tabs button{padding:11px 4px;border-radius:14px;font-size:14px;font-weight:700;color:var(--text2);background:rgba(255,255,255,.6);border:1px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(28,58,110,.06),0 0 0 .5px rgba(28,58,110,.1)}
+.rp-tabs button.active{background:linear-gradient(150deg,#3D8EF5,#1E6BD0);color:#fff;border-color:transparent;box-shadow:0 6px 14px -4px rgba(30,107,208,.55)}
+.rp-hero{padding:18px 18px 14px}
+.rp-hero-cap{font-size:12px;color:var(--text3);margin-bottom:6px}
+.rp-hero-label{font-size:14px;color:var(--text2);font-weight:700}
+.rp-hero-value{font-size:clamp(28px,9vw,36px);font-weight:800;letter-spacing:-.6px;font-variant-numeric:tabular-nums;line-height:1.15;margin:2px 0 4px}
+.rp-hero-note{font-size:12px;color:var(--text3);margin-bottom:12px}
+.rp-split{display:flex;height:10px;border-radius:6px;overflow:hidden;background:rgba(30,60,110,.07);margin-bottom:6px}
+.rp-split i{display:block;height:100%}
+.rp-line{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:.5px solid rgba(30,60,110,.08)}
+.rp-line .dot{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.rp-line .nm{flex:1;font-size:15px}
+.rp-line .vl{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-line .df{font-size:11px;color:var(--text3);width:62px;text-align:right;white-space:nowrap}
+.rp-line .btn-small{padding:7px 12px;font-size:13px}
+.rp-unitrow{padding:12px 0;border-bottom:.5px solid rgba(30,60,110,.08);cursor:pointer}
+.rp-unitrow:last-child{border-bottom:none}
+.rp-unitrow-top{display:flex;align-items:center;gap:10px}
+.rp-unitrow-top .nm{flex:1;min-width:0;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rp-unitrow-top .pf{font-size:17px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rp-unitrow-sub{display:flex;flex-wrap:wrap;gap:2px 12px;font-size:12px;color:var(--text2);margin:4px 0 0 44px}
+.rp-unitrow-sub span{white-space:nowrap}
+.rp-days{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+.rp-days th{font-size:11px;color:var(--text3);font-weight:700;text-align:right;padding:6px 4px;border-bottom:1px solid rgba(30,60,110,.1)}
+.rp-days th:first-child,.rp-days td:first-child{text-align:left}
+.rp-days td{font-size:14px;text-align:right;padding:9px 4px;border-bottom:.5px solid rgba(30,60,110,.06);white-space:nowrap}
+.rp-days tr.we td:first-child{color:var(--red)}
+.rp-days tr.sat td:first-child{color:var(--blue)}
+.rp-days tr.zero td{color:var(--text3)}
+.labor-row{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:.5px solid rgba(30,60,110,.08)}
+.labor-row .nm{flex:1;min-width:0;font-size:15px;font-weight:700}
+.labor-row .yen-wrap{width:58%}
 
 /* ===== スケルトン（読み込み中の形） ===== */
 .skel{animation:lgFade .3s var(--ease)}
@@ -1476,6 +1530,11 @@ PAGES.home=async function(){
     if(!missing.length)todos.push({done:true,text:'③ 売上：今日の売上は入力ずみ'});
     else if(missing.length<=3)missing.forEach(s=>todos.push({text:'③ 売上：'+(stores.length>1?'「'+unitLabel(s)+'」の':'')+'今日の売上を入力する',act:`openDailyFor('${s.id}')`,urgent:h>=17}));
     else todos.push({text:`③ 売上：${missing.length}店舗の今日の売上がまだです`,act:"go('daily')",urgent:h>=17});
+    // 月末〜月はじめ：オーナーに人件費の入力をうながす（25日〜は今月分、1〜7日は先月分）
+    if(isOwner()){const dd=new Date().getDate();const lm=dd>=25?ym():dd<=7?addMonths(ym(),-1):null;
+      if(lm){try{const lr=await db.get(`monthly_labor?select=store_id&month=eq.${lm}`+inStores(stores.map(x=>x.id)));
+        const miss=stores.filter(x=>!lr.some(r=>r.store_id===x.id));
+        if(miss.length)todos.push({text:`④ 月末：${parseInt(lm.slice(5))}月の人件費を入力する`,act:`openLaborSheet('${lm}')`,urgent:dd<=7});}catch(e){}}}
     if(pendingRows.length)todos.push({text:`確認待ちの経費が ${pendingRows.length}件 あります`,act:"go('list','pending')",urgent:pendingRows.length>=10});
     else todos.push({done:true,text:'確認待ちの経費はありません'});
     const vst=stores.filter(st=>bizOfStore(st.id)?.track_vehicles);
@@ -2471,12 +2530,7 @@ function rpOptions(){
   });
   return o;
 }
-function rpStores(){
-  const mine=myStores();const u=RP.unit;
-  if(u==='all')return mine;
-  if(u.startsWith('biz:'))return mine.filter(st=>st.business_id===u.slice(4));
-  return mine.filter(st=>st.id===u);
-}
+function rpStores(){return rpStoresOf(RP.unit)}
 const rpIds=()=>rpStores().map(st=>st.id);
 function rpSingle(){const a=rpStores();return a.length===1?a[0]:null}
 function rpLabel(){return (rpOptions().find(o=>o[0]===RP.unit)||['','ぜんぶ'])[1]}
@@ -2490,25 +2544,37 @@ PAGES.report=function(arg){
   renderReportShell();loadReport();
 };
 function renderReportShell(){
-  const months=[];for(let i=0;i<13;i++)months.push(addMonths(ym(),-i));
-  const opts=rpOptions();
+  const opts=rpOptions();const cur=opts.find(o=>o[0]===RP.unit)||opts[0];
+  const byMonth=['sum','day','ar','goal'].includes(RP.tab);
   $('page-report').innerHTML=pageHead('売上レポート','')+
-    (opts.length>2?`<div class="seg">${opts.map(([k,l,i])=>`<button class="${RP.unit===k?'active':''}" onclick="rpSet('${k}')">${esc(i)} ${esc(l)}</button>`).join('')}</div>`:'')+
-    `<div class="tabs">${RP_TABS.map(([k,l])=>`<button class="${RP.tab===k?'active':''}" onclick="RP.tab='${k}';renderReportShell();renderReportTab()">${l}</button>`).join('')}</div>
-    ${['sum','day','ar','goal'].includes(RP.tab)?`<select class="input" style="margin-bottom:12px" onchange="RP.month=this.value;loadReport()">${months.map(m=>`<option value="${m}" ${m===RP.month?'selected':''}>${monthLabel(m)}</option>`).join('')}</select>`:''}
+    `<div class="rp-ctrl">
+      ${opts.length>2?`<button class="rp-unit" onclick="rpPickUnit()" aria-label="どこの数字を見るか"><span class="rp-unit-ico">${esc(cur[2])}</span><span class="rp-unit-name">${esc(cur[1])}</span><span class="rp-unit-chev">かえる ▾</span></button>`:''}
+      ${byMonth?`<div class="rp-month"><button onclick="rpMonth(-1)" aria-label="前の月">‹</button><div class="rp-month-label">${monthLabel(RP.month)}</div><button onclick="rpMonth(1)" ${RP.month>=ym()?'disabled':''} aria-label="次の月">›</button></div>`:''}
+    </div>
+    <div class="rp-tabs">${RP_TABS.map(([k,l])=>`<button class="${RP.tab===k?'active':''}" onclick="RP.tab='${k}';renderReportShell();renderReportTab()">${l}</button>`).join('')}</div>
     <div id="rp-body">${skel('report')}</div>`;
 }
+function rpMonth(d){const m=addMonths(RP.month,d);if(m>ym())return;RP.month=m;renderReportShell();loadReport()}
+// どこの数字を見るか（ぜんぶ／事業／お店）を大きなボタンでえらぶ
+function rpPickUnit(){
+  const opts=rpOptions();
+  openSheet(`<div class="sheet-title">どこの数字を見ますか？</div>
+    <div class="btn-col" style="gap:8px">${opts.map(([k,l,i])=>{const sub=!k.startsWith('biz:')&&k!=='all'&&opts.some(o=>o[0].startsWith('biz:')&&rpStoresOf(o[0]).some(st=>st.id===k));
+      return `<button class="set-item" style="${sub?'margin-left:22px;':''}${RP.unit===k?'border:2px solid var(--blue);':''}" onclick="closeSheet();rpSet('${k}')"><div class="set-item-ico">${esc(i)}</div><div class="set-item-text"><div class="set-item-title">${esc(l)}</div></div>${RP.unit===k?'<span style="color:var(--blue);font-weight:700">✓</span>':''}</button>`}).join('')}</div>`);
+}
+function rpStoresOf(u){const mine=myStores();if(u==='all')return mine;if(u.startsWith('biz:'))return mine.filter(st=>st.business_id===u.slice(4));return mine.filter(st=>st.id===u)}
 async function loadReport(){
   const ids=rpIds();const m=RP.month,pm=addMonths(m,-1);
   if($('rp-body'))$('rp-body').innerHTML=skel('report');
   try{
-    const [ex,sales,pex,psales]=await Promise.all([
+    const [ex,sales,pex,psales,labor]=await Promise.all([
       fetchExpenses(ids,monthStart(m),monthEnd(m)),
       fetchSales(ids,monthStart(m),monthEnd(m)),
       fetchExpenses(ids,monthStart(pm),monthEnd(pm),'total,store_id'),
       fetchSales(ids,monthStart(pm),monthEnd(pm)),
+      fetchLabor(ids,[m,pm]),
     ]);
-    RP.data={ids,m,ex,sales,pex,psales};
+    RP.data={ids,m,ex,sales,pex,psales,labor};
   }catch(e){RP.data=null;if($('rp-body'))$('rp-body').innerHTML=`<div class="alert alert-d">集計できませんでした：${esc(e.message)}</div>`;return}
   if(S.page==='report')renderReportTab();
 }
@@ -2518,6 +2584,34 @@ function renderReportTab(){
   if(RP.tab==='next')return reportNext();
   if(!RP.data){loadReport();return}
   ({sum:reportSum,day:reportDay,ar:reportAr,goal:reportGoal})[RP.tab]();
+}
+// --- 人件費（月ごと・お店ごと。オーナーだけ） ---
+async function fetchLabor(ids,months){
+  if(!isOwner()||!ids.length)return [];
+  try{return await db.get(`monthly_labor?select=store_id,month,amount,memo&month=in.(${months.join(',')})`+inStores(ids))}catch(e){return []}
+}
+function laborTotal(rows,m,sids){return sum((rows||[]).filter(r=>r.month===m&&sids.includes(r.store_id)),r=>r.amount||0)}
+function laborMissing(rows,m,sids){return sids.filter(id=>!(rows||[]).some(r=>r.month===m&&r.store_id===id))}
+async function openLaborSheet(m){
+  if(!isOwner())return;
+  const stores=myStores();
+  let rows=[];try{rows=await db.get(`monthly_labor?select=store_id,amount,memo&month=eq.${m}`+inStores(stores.map(s=>s.id)))}catch(e){}
+  const val=id=>{const r=rows.find(x=>x.store_id===id);return r?r.amount:''};
+  openSheet(`<div class="sheet-title">${monthLabel(m)}の人件費</div>
+    <div class="sheet-sub">お店ごとに、その月の人件費の合計を入れます（給料・社会保険・交通費など）。利益の計算に使います</div>
+    ${stores.map(s=>`<div class="labor-row"><div class="nm">${esc(unitIcon(s))} ${esc(s.name)}</div><div class="yen-wrap"><span>¥</span><input class="input num" id="lb-${s.id}" inputmode="numeric" value="${val(s.id)}" placeholder="0"/></div></div>`).join('')}
+    <div class="hint" style="margin:10px 0">人件費がない店は 0 のままで保存してください。オーナーだけが見られます。</div>
+    <div class="btn-col"><button class="btn btn-primary" id="lb-save" onclick="saveLabor('${m}')">保存する</button><button class="btn btn-secondary" onclick="closeSheet()">やめる</button></div>`);
+}
+async function saveLabor(m){
+  const stores=myStores();
+  const rows=stores.map(s=>({store_id:s.id,month:m,amount:normAmount($('lb-'+s.id).value)||0,updated_at:new Date().toISOString()}));
+  const btn=$('lb-save');if(btn)btn.disabled=true;
+  try{
+    await sbReq('POST','monthly_labor?on_conflict=store_id,month',rows,{'Prefer':'resolution=merge-duplicates,return=representation'});
+    closeSheet();toast('人件費を保存しました','ok');
+    if(S.page==='report')loadReport();else if(S.page==='home')go('home');
+  }catch(e){toast('保存できませんでした：'+e.message,'err');if(btn)btn.disabled=false}
 }
 // --- チャート部品（タップ/ホバーで数字が出る） ---
 function barChart(labels,series,opt={}){
@@ -2536,7 +2630,8 @@ function barChart(labels,series,opt={}){
 function chartTip(id,el){const r=$(id);if(r)r.innerHTML=el.dataset.tip;el.parentNode.querySelectorAll('.bar-col').forEach(c=>c.style.opacity=c===el?1:.55)}
 function hbars(rows,color,max){
   max=max||Math.max(1,...rows.map(r=>r[1]));
-  return rows.map(([l,v])=>`<div class="hbar-row"><div class="hbar-label" title="${esc(l)}">${esc(l)}</div><div class="hbar-bg"><div class="hbar" style="width:${Math.max(1,Math.round(v/max*100))}%;background:${color}"></div></div><div class="hbar-val">${yen(v)}</div></div>`).join('');
+  const tot=sum(rows,r=>Math.max(0,r[1]))||1;
+  return rows.map(([l,v])=>`<div class="hb2"><div class="hb2-top"><span class="hb2-label">${esc(l)}</span><span class="hb2-val">${yen(v)}<span class="hb2-pct">${Math.round(Math.max(0,v)/tot*100)}%</span></span></div><div class="hbar-bg"><div class="hbar" style="width:${Math.max(1,Math.round(Math.max(0,v)/max*100))}%;background:${color}"></div></div></div>`).join('');
 }
 function diffBadge(cur,prev){
   if(!prev)return '';
@@ -2545,24 +2640,37 @@ function diffBadge(cur,prev){
 }
 // --- まとめ ---
 function reportSum(){
-  const {ex,sales,pex,psales,m}=RP.data;
-  const sl=salesTotal(sales),xp=expenseTotal(ex),pr=sl-xp;
-  const psl=salesTotal(psales),pxp=expenseTotal(pex);
-  let h=`<div class="stat-row">
-      <div class="stat"><div class="stat-label">売上</div><div class="stat-value" style="color:var(--sales)">${yen(sl)}</div>${diffBadge(sl,psl)}</div>
-      <div class="stat"><div class="stat-label">経費</div><div class="stat-value" style="color:var(--expense)">${yen(xp)}</div>${diffBadge(xp,pxp)}</div>
-    </div>
-    <div class="stat" style="margin-bottom:12px"><div class="stat-label">手元に残る（利益）</div><div class="stat-value" style="color:${pr>=0?'var(--green)':'var(--red)'};font-size:26px">${yen(pr)}</div><div class="stat-note">先月の利益 ${yen(psl-pxp)}</div></div>`;
+  const {ex,sales,pex,psales,m,labor}=RP.data;
+  const pm=addMonths(m,-1);const owner=isOwner();
+  const stores=rpStores();const sidsAll=stores.map(s=>s.id);
+  const sl=salesTotal(sales),xp=expenseTotal(ex),lb=laborTotal(labor,m,sidsAll);
+  const psl=salesTotal(psales),pxp=expenseTotal(pex),plb=laborTotal(labor,pm,sidsAll);
+  const pr=sl-xp-(owner?lb:0),ppr=psl-pxp-(owner?plb:0);
+  const missing=owner?laborMissing(labor,m,sidsAll):[];
+  const pctOf=v=>sl>0?Math.max(0,Math.min(100,v/sl*100)):0;
+  const diff=(c,p)=>p?`${c>=p?'+':''}${Math.round((c-p)/Math.abs(p)*100)}%`:'';
+  let h=`<div class="card rp-hero">
+      <div class="rp-hero-cap">${monthLabel(m)} ・ ${esc(rpLabel())}</div>
+      <div class="rp-hero-label">手元に残る（利益）${owner?'':'<span class="hint">　売上−経費</span>'}</div>
+      <div class="rp-hero-value stat-value" style="color:${pr>=0?'var(--green)':'var(--red)'}">${yen(pr)}</div>
+      <div class="rp-hero-note">先月 ${yen(ppr)}${ppr?`（${diff(pr,ppr)}）`:''}</div>
+      ${sl>0?`<div class="rp-split" aria-hidden="true"><i style="width:${pctOf(xp)}%;background:var(--expense)"></i>${owner?`<i style="width:${pctOf(lb)}%;background:var(--purple)"></i>`:''}<i style="width:${pctOf(Math.max(0,pr))}%;background:var(--green)"></i></div>`:''}
+      <div class="rp-line"><i class="dot" style="background:var(--sales)"></i><span class="nm">売上</span><span class="vl" style="color:var(--sales)">${yen(sl)}</span><span class="df">${diff(sl,psl)}</span></div>
+      <div class="rp-line"><i class="dot" style="background:var(--expense)"></i><span class="nm">経費</span><span class="vl" style="color:var(--expense)">${yen(xp)}</span><span class="df">${diff(xp,pxp)}</span></div>
+      ${owner?`<div class="rp-line"><i class="dot" style="background:var(--purple)"></i><span class="nm">人件費${missing.length?`<div class="hint" style="color:var(--amber)">${missing.length===sidsAll.length?'まだ入っていません':missing.length+'店舗がまだです'}</div>`:''}</span><span class="vl" style="color:var(--purple)">${yen(lb)}</span><button class="btn btn-secondary btn-small" onclick="openLaborSheet('${m}')">${missing.length?'入力':'なおす'}</button></div>`:''}
+      ${sl>0?`<div class="rp-line"><i class="dot" style="background:var(--green)"></i><span class="nm">利益率</span><span class="vl">${Math.round(pr/sl*100)}%</span><span class="df"></span></div>`:''}
+    </div>`;
   if(sales.reports.length===0)h+=`<div class="alert alert-w">${monthLabel(m)}の売上がまだ入力されていません。「今日の売上を入力」から記録できます。</div>`;
   // 事業ごと／店舗ごと
-  const stores=rpStores();const tree=myTree().filter(g=>g.stores.some(s=>stores.includes(s)));
-  const unitRow=(ico,color,name,sids,act)=>{const f=r=>sids.includes(r.store_id);const a=salesTotal(sales,f),b=expenseTotal(ex,f);
-    return `<div class="unit-card" ${act?`onclick="${act}"`:''}><div class="unit-ico" style="background:${esc(color)}22">${esc(ico)}</div><div class="row-main"><div class="row-title">${esc(name)}</div><div class="row-sub">売上 ${yen(a)} ・ 経費 ${yen(b)}</div></div><div class="row-right"><div class="amount" style="color:${a-b>=0?'var(--green)':'var(--red)'}">${yen(a-b)}</div><div class="hint">利益</div></div></div>`};
+  const tree=myTree().filter(g=>g.stores.some(s=>stores.includes(s)));
+  const unitRow=(ico,color,name,sids,act)=>{const f=r=>sids.includes(r.store_id);const a=salesTotal(sales,f),b=expenseTotal(ex,f),c=owner?laborTotal(labor,m,sids):0;const p=a-b-c;
+    return `<div class="rp-unitrow" ${act?`onclick="${act}"`:''}><div class="rp-unitrow-top"><div class="unit-ico" style="background:${esc(color)}22;width:34px;height:34px">${esc(ico)}</div><div class="nm">${esc(name)}</div><div class="pf" style="color:${p>=0?'var(--green)':'var(--red)'}">${yen(p)}</div>${act?'<span class="chev">›</span>':''}</div>
+      <div class="rp-unitrow-sub"><span>売上 ${yen(a)}</span><span>経費 ${yen(b)}</span>${owner?`<span>人件費 ${yen(c)}</span>`:''}</div></div>`};
   if(RP.unit==='all'&&tree.filter(g=>g.biz).length>1){
-    h+=`<div class="card"><div class="card-title">事業ごと <span class="hint">タップでくわしく</span></div>`+tree.map(g=>{const sids=g.stores.map(s=>s.id).filter(id=>stores.some(s=>s.id===id));const b=g.biz||{icon:'📁',color:'#888',name:'事業なし'};
+    h+=`<div class="card"><div class="card-title">事業ごとの利益 <span class="hint">タップでくわしく</span></div>`+tree.map(g=>{const sids=g.stores.map(s=>s.id).filter(id=>stores.some(s=>s.id===id));const b=g.biz||{icon:'📁',color:'#888',name:'事業なし'};
       return unitRow(b.icon||'🏢',b.color,b.name,sids,g.biz?(sids.length>1?`rpSet('biz:${g.biz.id}')`:`rpSet('${sids[0]}')`):'')}).join('')+'</div>';
   }else if(stores.length>1){
-    h+=`<div class="card"><div class="card-title">お店ごと <span class="hint">タップでくわしく</span></div>`+stores.map(s=>unitRow(s.icon||'🏪',s.color,s.name,[s.id],`rpSet('${s.id}')`)).join('')+'</div>';
+    h+=`<div class="card"><div class="card-title">お店ごとの利益 <span class="hint">タップでくわしく</span></div>`+stores.map(s=>unitRow(s.icon||'🏪',s.color,s.name,[s.id],`rpSet('${s.id}')`)).join('')+'</div>';
   }
   // 入金の内訳
   const rs=sales.reports;
@@ -2614,7 +2722,12 @@ function reportDay(){
   $('rp-body').innerHTML=`<div class="card"><div class="card-title">${monthLabel(m)}の毎日</div>
     ${barChart(labels,[{name:'売上',color:'var(--sales)',values:sv},{name:'経費',color:'var(--expense)',values:ev}],{labelEvery:5,height:150,tipLabel:i=>dateLabel(m+'-'+pad(i+1))})}</div>
     <div class="card"><div class="kv"><span>いちばん売れた日</span><span>${sv[best]?dateLabel(m+'-'+pad(best+1))+' '+yen(sv[best]):'—'}</span></div>
-    <div class="kv"><span>1日あたりの売上（入力した日）</span><span>${(()=>{const days=sv.filter(v=>v>0).length;return days?yen(sum(sv)/days):'—'})()}</span></div></div>`;
+    <div class="kv"><span>1日あたりの売上（入力した日）</span><span>${(()=>{const days=sv.filter(v=>v>0).length;return days?yen(sum(sv)/days):'—'})()}</span></div></div>
+    <div class="card"><div class="card-title">1日ずつの数字</div>
+      <table class="rp-days"><tr><th>日</th><th>売上</th><th>経費</th><th>差し引き</th></tr>
+      ${labels.map((l,k)=>{const d=parseYmd(m+'-'+pad(k+1));const w=d.getDay();const sv_=sv[k],ev_=ev[k];if(d>new Date()&&!sv_&&!ev_)return '';
+        return `<tr class="${w===0?'we':w===6?'sat':''} ${!sv_&&!ev_?'zero':''}"><td>${k+1}日（${WD[w]}）</td><td>${sv_?yen(sv_):'—'}</td><td>${ev_?yen(ev_):'—'}</td><td style="color:${sv_-ev_>=0?'var(--green)':'var(--red)'}">${sv_||ev_?yen(sv_-ev_):''}</td></tr>`}).reverse().join('')}
+      </table></div>`;
 }
 // --- 曜日 ---
 async function reportWeek(){
@@ -2656,7 +2769,8 @@ async function reportGoal(){
   if(one){
     const f=(id,l,v)=>`<div class="field"><div class="label">${l}</div><div class="yen-wrap"><span>¥</span><input class="input num" id="${id}" inputmode="numeric" value="${v||''}" oninput="goalCalc()"/></div></div>`;
     h+=`<div class="card"><div class="card-title">毎月かならずかかるお金（固定費）</div>
-      <div class="g2">${f('fc-rent','家賃・リース',row.rent)}${f('fc-labor','人件費',row.labor)}${f('fc-util','水道光熱費',row.utilities)}${f('fc-other','その他',row.other)}</div>
+      <div class="g2">${f('fc-rent','家賃・リース',row.rent)}${f('fc-labor','人件費（目安）',row.labor)}${f('fc-util','水道光熱費',row.utilities)}${f('fc-other','その他',row.other)}</div>
+      <div class="hint" style="margin:-4px 0 10px">ここは毎月のだいたいの金額です。実際の人件費は「まとめ」で月ごとに入れます。</div>
       <button class="btn btn-secondary" onclick="saveFixed('${one.id}')">固定費を保存する</button></div>`;
   }else{
     h+=`<div class="alert alert-i">固定費は、上のボタンで1つのお店をえらぶと入力できます。いまは${rpStores().length}店舗の合計で計算しています。</div>`;
@@ -3247,7 +3361,7 @@ async function deleteStore(id){
     const deps=S.depts.filter(d=>d.store_id===id).length;
     if(!confirm(`「${name}」を消しますか？${deps?`\n中の部門（${deps}つ）もいっしょに消えます。`:''}`))return;
     // このお店にぶらさがっている設定を先に消す
-    for(const t of ['departments','store_cards','fixed_costs','accounts_receivable_clients','restaurant_covers','card_statement_batches'])
+    for(const t of ['departments','store_cards','fixed_costs','monthly_labor','accounts_receivable_clients','restaurant_covers','card_statement_batches'])
       await db.del(t+'?store_id=eq.'+id).catch(()=>{});
     // ユーザーの担当からも外す
     const us=await db.get('app_users?select=id,store_id,store_ids').catch(()=>[]);
