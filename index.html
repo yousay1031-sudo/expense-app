@@ -1133,7 +1133,14 @@ async function askClaude(tier,content,maxTokens,testKey){
       return JSON.parse(m[0]);
     }
     const e=res.data||{};
-    lastErr=new Error(e.error?.message||(typeof e.error==='string'?e.error:'')||('AIエラー '+res.status));
+    const raw=e.error?.message||(typeof e.error==='string'?e.error:'')||('AIエラー '+res.status);
+    // よくあるエラーは、わかる言葉にする
+    const msg=/x-api-key|authentication|invalid api key/i.test(raw)?'AIのキーが使えなくなっています。オーナーが「設定 → AI読み取りキー」から新しいキーを入れてください'
+      :/credit balance|billing|quota/i.test(raw)?'AIの利用料金の残高が足りません。オーナーがAnthropicの管理画面で残高を確認してください'
+      :res.status===429||/rate limit/i.test(raw)?'AIが混み合っています。少し待ってからもう一度ためしてください'
+      :res.status===529||/overloaded/i.test(raw)?'AIが混み合っています。少し待ってからもう一度ためしてください'
+      :raw;
+    lastErr=new Error(msg);
     // モデルが無い/使えないときだけ次のモデルへ
     if(!(res.status===404||(res.status===400&&/model/i.test(e.error?.message||''))))break;
   }
