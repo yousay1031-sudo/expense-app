@@ -822,7 +822,8 @@ function authExpired(){
 }
 async function authLogout(){
   const t=AUTH.access;authClear();
-  if(t)fetch(SB_URL+'/auth/v1/logout',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+t}}).catch(()=>{});
+  // この端末のログインだけを終わらせる（同じ人のほかの端末は切らない）
+  if(t)fetch(SB_URL+'/auth/v1/logout?scope=local',{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+t}}).catch(()=>{});
 }
 
 // ===== SUPABASE =====
@@ -835,10 +836,16 @@ async function sbReq(method,path,body,extra,retried){
   const txt=await r.text();return txt?JSON.parse(txt):null;
 }
 // サーバーの関数（Edge Function）を呼ぶ
-async function callFn(name,body){
+async function callFn(name,body,retried){
   const t=await authToken();
   const r=await fetch(SB_URL+'/functions/v1/'+name,{method:'POST',headers:{'apikey':SB_KEY,'Authorization':'Bearer '+(t||SB_KEY),'Content-Type':'application/json'},body:JSON.stringify(body||{})});
   const j=await r.json().catch(()=>({}));
+  // アプリのログインが切れていたら、1回だけ自動で入り直してやり直す（AIのキーの401とは区別する）
+  const loginErr=r.status===401&&/ログイン/.test(j?.error?.message||j?.error||'');
+  if(loginErr&&!retried&&AUTH.refresh){
+    try{await authRefresh()}catch(e){authExpired();return {ok:false,status:401,data:j}}
+    return callFn(name,body,true);
+  }
   return {ok:r.ok,status:r.status,data:j};
 }
 const db={
