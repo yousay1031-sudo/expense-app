@@ -596,6 +596,29 @@ body::after{width:65vmax;height:65vmax;right:-28vmax;bottom:-25vmax;background:r
 .p-table .p-tot td{font-weight:700;border-top:0.8pt solid #1A1A18;border-bottom:none;background:#F4F6F9}
 .p-note{font-size:8.5pt;color:#6B6B67;margin-top:1.5mm}
 .p-memo{border:0.5pt solid #D3D1C7;border-radius:3pt;padding:3mm;min-height:18mm;font-size:9.5pt}
+.dl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:8px;text-align:center}
+.dl-sum-l{font-size:12px;color:var(--text3);font-weight:600}
+.dl-sum-v{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums}
+.dl-sum-v small{font-size:12px;font-weight:600;color:var(--text3);margin-left:2px}
+.dl-list{display:flex;flex-direction:column;gap:8px;margin-bottom:24px}
+.dl-row{display:flex;align-items:center;gap:10px;padding:13px 14px;border-radius:16px;background:var(--glass);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);border:var(--glass-edge);box-shadow:var(--glass-shadow),var(--glass-hi);cursor:pointer;transition:transform .2s var(--ease)}
+.dl-row:active{transform:scale(.98)}
+.dl-row.open{border-radius:16px 16px 0 0;margin-bottom:-8px}
+.dl-row.miss{background:linear-gradient(155deg,rgba(255,240,214,.92),rgba(255,246,228,.75))}
+.dl-row.ok .dl-chk{background:linear-gradient(150deg,#22B288,#0E8A66);color:#fff;border-color:transparent}
+.dl-d{font-size:16px;font-weight:800;min-width:74px}
+.dl-d small{font-size:12px;font-weight:600;color:var(--text3)}
+.dl-d.we{color:var(--red)}.dl-d.sat{color:var(--blue)}
+.dl-nums{flex:1;display:flex;flex-direction:column;align-items:flex-end;font-weight:700;font-size:16px;font-variant-numeric:tabular-nums}
+.dl-bal{font-size:12px;font-weight:600}
+.dl-chk{width:28px;height:28px;border-radius:50%;border:1.5px solid rgba(30,60,110,.18);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;flex-shrink:0}
+.dl-miss{flex:1;color:#8a560f;font-weight:700;font-size:14px}
+.dl-go{color:var(--blue);font-weight:700;font-size:14px}
+.dl-detail{padding:10px 14px 14px;border-radius:0 0 16px 16px;background:rgba(255,255,255,.9);border:var(--glass-edge);border-top:0;box-shadow:var(--glass-shadow);animation:lgPop .35s var(--spring)}
+.dl-sec{font-size:13px;font-weight:800;margin:12px 0 4px}
+.dl-kv{display:flex;justify-content:space-between;gap:10px;padding:6px 0;border-bottom:0.5px solid var(--border);font-size:15px;font-variant-numeric:tabular-nums}
+.dl-kv.b{font-weight:800;border-bottom:1px solid rgba(30,60,110,.15)}
+.dl-memo{font-size:14px;white-space:pre-wrap;color:var(--text2)}
 </style>
 </head>
 <body>
@@ -638,6 +661,7 @@ body::after{width:65vmax;height:65vmax;right:-28vmax;bottom:-25vmax;background:r
     <div class="page" id="page-entry"></div>
     <div class="page" id="page-list"></div>
     <div class="page" id="page-daily"></div>
+    <div class="page" id="page-dlist"></div>
     <div class="page" id="page-report"></div>
     <div class="page" id="page-vehicles"></div>
     <div class="page" id="page-cards"></div>
@@ -1099,7 +1123,8 @@ function resetUserState(){
   if(typeof IV!=='undefined'){IV.storeId=null;IV.rows=[]}
   if(typeof VH!=='undefined'){VH.rows=[];VH.q=''}
   if(typeof CD!=='undefined'){CD.items=[]}
-  S.dailyStoreId=null;S.arStoreId=null;S.editExp=null;
+  if(typeof DL!=='undefined'){DL.storeId=null;DL.month=null;DL.rows=[];DL.ar=[];DL.cov=[];DL.open=null}
+  S.dailyStoreId=null;S.dailyDate=null;S.arStoreId=null;S.editExp=null;
   Object.keys(_storeGuess).forEach(k=>delete _storeGuess[k]);
 }
 function doLogout(){
@@ -1583,6 +1608,7 @@ function homeTiles(pending,stores){
   const hasVehicles=stores.some(s=>bizOfStore(s.id)?.track_vehicles);
   const t=[
     ['💰','今日の売上を入力',"go('daily')"],
+    ['📒','日計表の一覧',"go('dlist')"],
     ['📋','経費の一覧',"go('list')",pending],
     ['📊','売上レポート',"go('report')"],
     ['✏️','経費を手で入力',"go('entry')"],
@@ -2177,9 +2203,139 @@ PAGES.daily=function(){
   const cs=ctxStores();
   if(S.dailyStoreId&&cs.some(s=>s.id===S.dailyStoreId)){DY.storeId=S.dailyStoreId;S.dailyStoreId=null}
   else DY.storeId=null; // 開くたびに「まだ入力していないお店」から始める
-  DY.date=null;DY.dateAuto=true; // 日付はお店の営業日にあわせて自動
+  if(S.dailyDate&&DY.storeId){DY.date=S.dailyDate;DY.dateAuto=false;S.dailyDate=null} // 一覧から開いたときはその日
+  else{S.dailyDate=null;DY.date=null;DY.dateAuto=true} // 日付はお店の営業日にあわせて自動
   loadDaily();
 };
+// ===== 日計表の一覧（手書きの日計表と見くらべる） =====
+const DL={storeId:null,month:null,rows:[],ar:[],cov:[],open:null};
+PAGES.dlist=function(arg){
+  const mine=myStores();
+  if(arg&&arg.storeId)DL.storeId=arg.storeId;
+  if(!DL.storeId||!mine.some(s=>s.id===DL.storeId))DL.storeId=(mine.find(s=>s.id===defaultEntryStoreId())||mine[0])?.id||null;
+  if(arg&&arg.month)DL.month=arg.month;
+  if(!DL.month)DL.month=bizToday(DL.storeId||undefined).slice(0,7);
+  DL.open=null;
+  loadDlist();
+};
+function dlStore(id){DL.storeId=id;rememberStore(id);DL.open=null;loadDlist()}
+function dlMonth(n){const m=addMonths(DL.month,n);if(m>ym())return;DL.month=m;DL.open=null;loadDlist()}
+function dlCheckKey(){return 'dl_ok_'+(S.user?.id||'')+'_'+DL.storeId}
+function dlChecks(){try{return JSON.parse(LS.get(dlCheckKey(),'{}'))||{}}catch(e){return {}}}
+function dlToggleCheck(date,ev){
+  if(ev)ev.stopPropagation();
+  const c=dlChecks();if(c[date])delete c[date];else c[date]=1;
+  LS.set(dlCheckKey(),JSON.stringify(c));renderDlist();
+}
+function dlHead(){
+  const store=storeById(DL.storeId);
+  return pageHead('日計表の一覧','1日ずつ入力した数字を見られます。手書きの日計表と見くらべてください')
+    +storePills(DL.storeId,'dlStore')
+    +`<div class="rp-ctrl"><div class="rp-month"><button onclick="dlMonth(-1)" aria-label="前の月">‹</button><div class="rp-month-label">${monthLabel(DL.month)}</div><button onclick="dlMonth(1)" ${DL.month>=ym()?'disabled':''} aria-label="次の月">›</button></div></div>`
+    +(store&&myStores().length<=1?`<div class="hint" style="margin:-2px 0 10px">${esc(store.icon||'')} ${esc(store.name)}</div>`:'');
+}
+async function loadDlist(){
+  const el=$('page-dlist');
+  if(!DL.storeId){el.innerHTML=pageHead('日計表の一覧','')+'<div class="alert alert-w">担当のお店がありません。</div>';return}
+  el.innerHTML=dlHead()+skel('report');
+  const f=`&store_id=eq.${DL.storeId}&date=gte.${monthStart(DL.month)}&date=lte.${monthEnd(DL.month)}`;
+  const biz=bizOfStore(DL.storeId);
+  try{
+    const [rows,ar,cov]=await Promise.all([
+      db.get('daily_reports?select=*'+f+'&order=date,created_at.desc'),
+      db.get('daily_ar_entries?select=*'+f+'&order=date,created_at').catch(()=>[]),
+      biz?.track_covers?db.get('restaurant_covers?select=*'+f).catch(()=>[]):Promise.resolve([]),
+    ]);
+    // 同じ日に2つあるときは新しい方
+    const seen=new Set();DL.rows=rows.filter(r=>!seen.has(r.date)&&seen.add(r.date));
+    DL.ar=ar;DL.cov=cov;
+  }catch(e){
+    if(S.page==='dlist')el.innerHTML=dlHead()+`<div class="alert alert-d">読み込めませんでした：${esc(e.message)}</div>`;return;
+  }
+  if(S.page==='dlist')renderDlist();
+}
+// 1日分の数字（日計表と同じ計算）
+function dlCalc(r,date){
+  const store=storeById(DL.storeId);
+  const ar=DL.ar.filter(a=>a.date===date);
+  const arSum=sum(ar,a=>a.amount||0);
+  const cardFee=r?Math.round((r.card_sales||0)*(store?.card_fee_rate??3.24)/100):0;
+  const appFee=r?Math.round((r.app_sales||0)*(store?.app_fee_rate??1.98)/100):0;
+  const inc=r?reportSales(r)+arSum:arSum;
+  const out=r?(r.cash_expenses||0)+(r.card_expenses||0)+(r.other_expenses||0)+cardFee+appFee:0;
+  return {ar,arSum,cardFee,appFee,inc,out,bal:inc-out};
+}
+function renderDlist(){
+  const el=$('page-dlist');if(!el)return;
+  const m=DL.month,n=daysInMonth(m);
+  const today=bizToday(DL.storeId);
+  const checks=dlChecks();
+  const days=[];
+  for(let d=n;d>=1;d--){const ds=m+'-'+pad(d);if(ds>today)continue;days.push(ds)}
+  const byDate=Object.fromEntries(DL.rows.map(r=>[r.date,r]));
+  const done=days.filter(ds=>byDate[ds]||DL.ar.some(a=>a.date===ds));
+  const missing=days.filter(ds=>!done.includes(ds)&&ds!==today);
+  let tInc=0,tOut=0;done.forEach(ds=>{const c=dlCalc(byDate[ds],ds);tInc+=c.inc;tOut+=c.out});
+  const nChecked=done.filter(ds=>checks[ds]).length;
+  let h=dlHead();
+  h+=`<div class="card">
+    <div class="dl-sum">
+      <div><div class="dl-sum-l">入力した日</div><div class="dl-sum-v">${done.length}<small>日</small></div></div>
+      <div><div class="dl-sum-l">まだの日</div><div class="dl-sum-v" style="color:${missing.length?'var(--amber)':'var(--green)'}">${missing.length}<small>日</small></div></div>
+      <div><div class="dl-sum-l">見くらべた</div><div class="dl-sum-v">${nChecked}<small>/${done.length}</small></div></div>
+    </div>
+    <div class="kv"><span>売上の合計</span><span style="color:var(--sales);font-weight:700">${yen(tInc)}</span></div>
+    <div class="kv"><span>支出の合計</span><span style="color:var(--expense);font-weight:700">${yen(tOut)}</span></div>
+    <div class="kv" style="border:0"><span>手元に残る</span><span style="color:${tInc-tOut>=0?'var(--green)':'var(--red)'};font-weight:700">${yen(tInc-tOut)}</span></div>
+  </div>`;
+  if(!days.length){h+='<div class="alert alert-i">この月はまだはじまっていません。</div>';el.innerHTML=h;return}
+  h+=`<div class="hint" style="margin:0 2px 8px">日付をタップすると中身が出ます。手書きと合っていたら「合ってる」を押すと ✓ がつきます（この端末だけに残ります）</div>`;
+  h+='<div class="dl-list">'+days.map(ds=>dlRow(ds,byDate[ds],checks[ds])).join('')+'</div>';
+  el.innerHTML=h;
+}
+function dlRow(ds,r,ok){
+  const d=parseYmd(ds),w=d.getDay();
+  const has=r||DL.ar.some(a=>a.date===ds);
+  const label=`<span class="dl-d ${w===0?'we':w===6?'sat':''}">${d.getDate()}日<small>（${WD[w]}）</small></span>`;
+  if(!has&&ds===bizToday(DL.storeId)){
+    return `<div class="dl-row" onclick="dlOpenDaily('${ds}')">${label}<span class="dl-miss" style="color:var(--text3)">今日の分はこれから</span><span class="dl-go">入力 ›</span></div>`;
+  }
+  if(!has){
+    return `<div class="dl-row miss" onclick="dlOpenDaily('${ds}')">${label}<span class="dl-miss">まだ入力していません</span><span class="dl-go">入力 ›</span></div>`;
+  }
+  const c=dlCalc(r,ds);const open=DL.open===ds;
+  let h=`<div class="dl-row ${open?'open':''} ${ok?'ok':''}" onclick="DL.open=DL.open==='${ds}'?null:'${ds}';renderDlist()">${label}
+    <span class="dl-nums"><span style="color:var(--sales)">${yen(c.inc)}</span><span class="dl-bal" style="color:${c.bal>=0?'var(--green)':'var(--red)'}">残り ${yen(c.bal)}</span></span>
+    <span class="dl-chk">${ok?'✓':''}</span></div>`;
+  if(!open)return h;
+  const line=(l,v,opt={})=>`<div class="dl-kv${opt.b?' b':''}"><span>${l}</span><span style="${opt.c?'color:'+opt.c:''}">${yen(v||0)}</span></div>`;
+  const store=storeById(DL.storeId);
+  const cv=DL.cov.find(x=>x.date===ds);
+  r=r||{};
+  h+=`<div class="dl-detail">
+    <div class="dl-sec" style="color:var(--sales)">入ってきたお金（売上）</div>
+    ${line('現金',r.cash_sales)}${line('カード',r.card_sales)}${line('アプリ（PayPayなど）',r.app_sales)}${line('その他の入金',r.other_income)}
+    ${c.ar.map(a=>line('後払い：'+esc(a.client_name||'名前なし'),a.amount)).join('')}
+    ${line('売上の合計',c.inc,{b:1,c:'var(--sales)'})}
+    <div class="dl-sec" style="color:var(--expense)">出ていったお金（支出）</div>
+    ${line('現金の経費',r.cash_expenses)}${line('カードの経費',r.card_expenses)}
+    ${line(`カード手数料（${store?.card_fee_rate??3.24}%）`,c.cardFee)}${line(`アプリ手数料（${store?.app_fee_rate??1.98}%）`,c.appFee)}
+    ${line('その他の出金',r.other_expenses)}
+    ${line('支出の合計',c.out,{b:1,c:'var(--expense)'})}
+    ${line('手元に残る',c.bal,{b:1,c:c.bal>=0?'var(--green)':'var(--red)'})}
+    ${cv&&(cv.lunch_covers||cv.dinner_covers||cv.lunch_guests||cv.dinner_guests)?`<div class="dl-sec">お客さんの数</div>
+      <div class="dl-kv"><span>昼</span><span>${cv.lunch_covers||0}組 ${cv.lunch_guests||0}人</span></div>
+      <div class="dl-kv"><span>夜</span><span>${cv.dinner_covers||0}組 ${cv.dinner_guests||0}人</span></div>`:''}
+    ${r.memo?`<div class="dl-sec">メモ</div><div class="dl-memo">${esc(r.memo)}</div>`:''}
+    <div class="btn-row" style="display:flex;gap:8px;margin-top:12px">
+      <button class="btn ${DL_ok(ds)?'btn-secondary':'btn-green'}" style="flex:1" onclick="dlToggleCheck('${ds}',event)">${DL_ok(ds)?'✓ 合ってる（取り消す）':'✓ 手書きと合ってる'}</button>
+      <button class="btn btn-secondary" style="flex:1" onclick="event.stopPropagation();dlOpenDaily('${ds}')">なおす ›</button>
+    </div>
+  </div>`;
+  return h;
+}
+function DL_ok(ds){return !!dlChecks()[ds]}
+function dlOpenDaily(ds){S.dailyStoreId=DL.storeId;S.dailyDate=ds;go('daily')}
 function dailySwitch(id){DY.storeId=id;rememberStore(id);loadDaily()}
 function dailyDate(d){if(!d)return;DY.date=d;DY.dateAuto=false;loadDaily()}
 function dailyToday(){DY.date=null;DY.dateAuto=true;loadDaily()}
@@ -2235,6 +2391,7 @@ function renderDaily(){
   h+=`<div class="date-nav"><button onclick="dailyDate(addDays(DY.date,-1))" aria-label="前の日">‹</button><input class="input" type="date" value="${DY.date}" onchange="dailyDate(this.value)"/><button onclick="dailyDate(addDays(DY.date,1))" aria-label="次の日">›</button></div>
   <div style="display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap">
     ${isToday?'':'<button class="btn btn-secondary btn-small" onclick="dailyToday()">今日にもどる</button>'}
+    <button class="btn btn-secondary btn-small" onclick="go('dlist',{storeId:DY.storeId,month:DY.date.slice(0,7)})">📒 一覧で見る</button>
     <button class="btn btn-secondary btn-small" onclick="copyPrevDay()">📋 前の日をコピー</button>
     ${apiKeyOk()?'<button class="btn btn-secondary btn-small" onclick="dailyScan()">📷 レジの紙を撮って入力</button>':''}
     ${store.carwash_store_id?'<button class="btn btn-secondary btn-small" onclick="fillFromReservations(false)">🚿 予約から入力</button>':''}
